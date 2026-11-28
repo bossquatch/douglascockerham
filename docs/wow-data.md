@@ -133,3 +133,17 @@ active if the API request fails. Imported prices are current asking prices
 per unit for base items, not completed sales. The Blizzard market is
 separate from older Auctionator imports. Resale comparisons need at least
 two earlier daily observations on the same market.
+
+### Read-only recipe snapshot for the hourly report
+
+Set `WOW_RECIPE_REPORT_TOKEN` in Forge to a dedicated, randomly generated
+secret (for example, using `openssl rand -hex 32`). Redeploy or rebuild the
+Laravel configuration cache after setting it. Give the reporting runtime the
+same value through its secret configuration.
+
+Request `GET https://douglascockerham.com/wow/api/darvor/recipes` with an
+`Authorization: Bearer <token>` header. The response contains `character`,
+the latest snapshot's UTC `captured_at`, and `recipes`, an object mapping
+profession names to arrays of known recipe names. A 401 means the credential
+is missing, invalid, or disabled. A 404 means there is no saved snapshot for
+Darvor Nightstorm. This request only reads the saved snapshot.

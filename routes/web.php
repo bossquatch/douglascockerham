@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\InstructorAdminController;
 use App\Http\Controllers\InstructorIntakeController;
+use App\Http\Controllers\WowRecipeSnapshotController;
 use App\Livewire\Settings\Appearance;
 use App\Livewire\Settings\Password;
 use App\Livewire\Settings\Profile;
@@ -27,6 +28,10 @@ Route::get('/em/classes/g300', function () {
 Route::get('/em/classes/g400', function () {
 	return view('g400');
 })->name('g400');
+
+Route::get('/wow/api/darvor/recipes', WowRecipeSnapshotController::class)
+    ->middleware('throttle:10,1')
+    ->name('wow.recipes.snapshot');
 
 Route::middleware(['auth'])->group(function () {
     Route::get('/wow', \App\Http\Controllers\WowDashboardController::class)->name('wow.dashboard');

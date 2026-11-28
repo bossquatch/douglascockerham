@@ -2,6 +2,7 @@
 
 return [
     'owner_email' => env('WOW_DASHBOARD_OWNER_EMAIL'),
+    'recipe_report_token' => env('WOW_RECIPE_REPORT_TOKEN'),
     'battle_net' => [
         'client_id' => env('BLIZZARD_CLIENT_ID'),
         'client_secret' => env('BLIZZARD_CLIENT_SECRET'),
