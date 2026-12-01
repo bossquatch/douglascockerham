@@ -97,7 +97,9 @@ if ('showPopover' in HTMLElement.prototype) {
 }
 
 document.querySelectorAll('[data-recipe-filters]').forEach((filter) => {
-    const groups = [...filter.closest('section').querySelectorAll('[data-recipe-group]')];
+    const section = filter.closest('section');
+    const professions = [...section.querySelectorAll('[data-recipe-profession]')];
+    const groups = [...section.querySelectorAll('[data-recipe-group]')];
     const search = filter.querySelector('input[type=search]');
     const status = filter.querySelector('select');
     const result = filter.querySelector('[role=status]');
@@ -125,6 +127,12 @@ document.querySelectorAll('[data-recipe-filters]').forEach((filter) => {
             group.hidden = filtering && count === 0;
             if (filtering && count > 0) group.open = true;
             matches += count;
+        });
+
+        professions.forEach((profession) => {
+            const hasMatches = Boolean(profession.querySelector('[data-recipe-group]:not([hidden])'));
+            profession.hidden = filtering && !hasMatches;
+            if (filtering && hasMatches) profession.open = true;
         });
 
         result.textContent = filtering ? `${matches} matching recipes` : '';
