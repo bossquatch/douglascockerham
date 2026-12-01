@@ -59,7 +59,9 @@
             @endif
             @foreach($recipesByType as $type => $typeRecipes)
                 <details class="details-panel" data-recipe-group>
-                    @php($typeKnownCount = $typeRecipes->filter(fn ($recipe) => $known->has(mb_strtolower(trim($recipe['name']))))->count())
+                    @php
+                        $typeKnownCount = $typeRecipes->filter(fn ($recipe) => $known->has(mb_strtolower(trim($recipe['name']))))->count();
+                    @endphp
                     <summary class="recipe-disclosure">
                         <span class="recipe-disclosure-title">{{ $type }}</span>
                         <span class="recipe-disclosure-count"><strong>{{ $typeKnownCount }}</strong> of {{ $typeRecipes->count() }} recipes known</span>
