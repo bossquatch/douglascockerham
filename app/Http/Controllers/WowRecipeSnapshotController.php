@@ -25,7 +25,7 @@ class WowRecipeSnapshotController
             ->whereRaw('LOWER('.DB::connection()->getQueryGrammar()->wrap('snapshots.character').') = ?', ['darvor'])
             ->orderByDesc('imports.captured_at')
             ->orderByDesc('snapshots.id')
-            ->first(['snapshots.id', 'imports.captured_at']);
+            ->first(['snapshots.id', 'imports.captured_at', 'snapshots.stats']);
 
         if ($snapshot === null) {
             return response()->json(['message' => 'No Darvor Nightstorm recipe snapshot is available.'], 404, $headers);
@@ -35,10 +35,21 @@ class WowRecipeSnapshotController
             ->orderBy('profession')->orderBy('name')->get(['profession', 'name'])
             ->groupBy('profession')->map(fn ($entries) => $entries->pluck('name')->unique()->values());
 
-        return response()->json([
+        $payload = [
             'character' => 'Darvor Nightstorm',
             'captured_at' => Carbon::parse($snapshot->captured_at, 'UTC')->toIso8601String(),
             'recipes' => (object) $recipes->all(),
-        ], 200, $headers);
+        ];
+
+        if ($request->query('include') === 'gear') {
+            $stats = json_decode($snapshot->stats ?? '{}', true) ?? [];
+            $payload['stats'] = (object) array_intersect_key($stats, array_flip([
+                'level', 'class', 'race', 'faction', 'specialization', 'spell_power',
+                'spell_crit', 'spell_penetration', 'intellect', 'spirit', 'stamina',
+            ]));
+            $payload['equipment'] = (object) ($stats['equipment'] ?? []);
+        }
+
+        return response()->json($payload, 200, $headers);
     }
 }
