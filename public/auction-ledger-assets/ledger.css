@@ -206,3 +206,45 @@ summary .icon-label { display: inline-flex; vertical-align: middle; }
 .recipe-checklist-table td:nth-child(3) { width: 34%; }
 .recipe-checklist-table small { display: block; margin-top: 3px; font-weight: 400; color: var(--muted); }
 .recipe-material { display: block; }
+
+#recipe-checklist [data-recipe-profession],
+#recipe-checklist [data-recipe-group] {
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+}
+#recipe-checklist [data-recipe-group] { margin: 8px 12px; }
+#recipe-checklist [data-recipe-profession] > p { margin-inline: 12px; }
+.recipe-disclosure {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    padding: 11px 12px;
+    border-radius: 9px;
+    background: rgb(255 255 255 / 3%);
+    list-style: none;
+}
+.recipe-disclosure::-webkit-details-marker { display: none; }
+.recipe-disclosure:hover { background: rgb(255 255 255 / 6%); }
+.recipe-disclosure:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+.recipe-disclosure::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(-45deg);
+    margin-inline-end: 4px;
+}
+details[open] > .recipe-disclosure::before { transform: rotate(45deg); }
+.recipe-disclosure-title { flex: 1 1 9rem; font-weight: 650; }
+.recipe-disclosure-count {
+    color: var(--muted);
+    background: rgb(255 255 255 / 5%);
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: .8rem;
+    font-variant-numeric: tabular-nums;
+}
+.recipe-disclosure-count strong { color: var(--gold); }

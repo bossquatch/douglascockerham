@@ -47,15 +47,23 @@
             $known = $names->map(fn ($name) => mb_strtolower(trim($name)))->flip();
             $catalogNames = collect($recipes)->pluck('name')->map(fn ($name) => mb_strtolower(trim($name)))->flip();
             $unmatched = $names->filter(fn ($name) => ! $catalogNames->has(mb_strtolower(trim($name))));
+            $knownCount = collect($recipes)->filter(fn ($recipe) => $known->has(mb_strtolower(trim($recipe['name']))))->count();
         @endphp
         <details class="details-panel" data-recipe-profession @if($profession === 'Leatherworking') open @endif>
-            <summary>{{ $profession }} · {{ count($recipes) }} catalog entries · {{ $known->count() }} known</summary>
+            <summary class="recipe-disclosure">
+                <span class="recipe-disclosure-title">{{ $profession }}</span>
+                <span class="recipe-disclosure-count"><strong>{{ $knownCount }}</strong> of {{ count($recipes) }} recipes known</span>
+            </summary>
             @if($unmatched->isNotEmpty())
                 <p class="muted">Known recipes without a matched catalog entry: {{ $unmatched->implode(', ') }}</p>
             @endif
             @foreach($recipesByType as $type => $typeRecipes)
                 <details class="details-panel" data-recipe-group>
-                    <summary>{{ $type }} · {{ $typeRecipes->count() }} recipes</summary>
+                    @php($typeKnownCount = $typeRecipes->filter(fn ($recipe) => $known->has(mb_strtolower(trim($recipe['name']))))->count())
+                    <summary class="recipe-disclosure">
+                        <span class="recipe-disclosure-title">{{ $type }}</span>
+                        <span class="recipe-disclosure-count"><strong>{{ $typeKnownCount }}</strong> of {{ $typeRecipes->count() }} recipes known</span>
+                    </summary>
                     <div class="scroll" role="region" aria-label="{{ $profession }} · {{ $type }} recipes" tabindex="0">
                         <table class="recipe-checklist-table">
                             <caption class="muted">{{ $profession }} · {{ $type }} recipes</caption>
