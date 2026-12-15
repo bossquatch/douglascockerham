@@ -5,7 +5,7 @@
     $professions = collect($professionRanks)->keys()->merge(collect($professionRecipes)->keys())->unique($key)->values();
 @endphp
 @if($professions->isNotEmpty())
-    @php($tabGroup = 'profession-'.\Illuminate\Support\Str::uuid())
+    @php $tabGroup = 'profession-'.\Illuminate\Support\Str::uuid(); @endphp
     <details class="details-panel" open data-profession-tabs>
         <summary>Profession ranks</summary>
         <div class="progress-list profession-tab-list" role="tablist" aria-label="Professions">
@@ -36,11 +36,11 @@
             @endforeach
         </div>
         @foreach($professions as $profession)
-            @php($names = collect($recipes->get($key($profession), []))->uniqueStrict()->values())
+            @php $names = collect($recipes->get($key($profession), []))->uniqueStrict()->values(); @endphp
             <section class="profession-tab-panel" role="tabpanel" tabindex="0"
                 id="{{ $tabGroup }}-panel-{{ $loop->index }}" aria-labelledby="{{ $tabGroup }}-tab-{{ $loop->index }}"
                 @unless($loop->first) hidden @endunless>
-                <h3>{{ $profession }} <span class="muted">· {{ $names->count() }} known {{ Str::plural('recipe', $names->count()) }}</span></h3>
+                <h3>{{ $profession }} <span class="muted">· {{ $names->count() }} known {{ \Illuminate\Support\Str::plural('recipe', $names->count()) }}</span></h3>
                 @if($names->isEmpty())
                     <p class="muted">No learned recipes were recorded for this profession.</p>
                 @else
