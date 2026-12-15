@@ -196,7 +196,7 @@
                     @foreach($craftOffers[$slot] ?? [] as $offer)
                         <div class="craft-offer">
                             <small>{{ $offer['level_needed'] ? 'At level '.$offer['level_needed'] : ($offer['balance_score'] !== null ? ($offer['balance_score'] > 0 ? ($offer['tradeoff'] ? 'Balance gain with trade-offs' : 'Balance improvement') : 'Lower priority for Balance') : ($offer['tradeoff'] ? 'Craftable trade-off' : 'Craftable improvement')) }}</small>
-                            <h4><a href="https://www.wowhead.com/forever/item={{ $offer['id'] }}">{{ $offer['name'] }}</a></h4>
+                            <h4>@include('wow.recipe-trigger', ['recipeName' => $offer['name'], 'recipeProfession' => 'Leatherworking', 'recipeSpell' => null]) <a href="https://www.wowhead.com/forever/item={{ $offer['id'] }}" aria-label="View crafted item on Wowhead">↗</a></h4>
                             <ul class="craft-deltas">
                                 @foreach($offer['deltas'] as $stat => $delta)
                                     <li class="{{ $delta > 0 ? 'gain' : 'loss' }}">{{ $delta > 0 ? '+' : '−' }}{{ abs($delta) }} {{ $stat }}</li>
