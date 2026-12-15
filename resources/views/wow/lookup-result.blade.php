@@ -17,17 +17,10 @@
         <section class="panel"><h1>Character unavailable</h1><p class="loss" role="alert">{{ $error }}</p></section>
     @else
         <section class="panel">
-            @include('wow.character-summary', ['profileStats' => $stats, 'profileName' => $name, 'craftOffers' => $craftOffers, 'talentGroups' => $talentGroups, 'balance' => $balance, 'buildOverride' => $buildOverride])
+            @include('wow.character-summary', ['profileStats' => $stats, 'professionRecipes' => $recipes, 'profileName' => $name, 'craftOffers' => $craftOffers, 'talentGroups' => $talentGroups, 'balance' => $balance, 'buildOverride' => $buildOverride])
             @if($missing)
                 <p class="muted">Battle.net didn’t supply {{ implode(', ', $missing) }} for this character.</p>
             @endif
-            @forelse($recipes as $profession => $names)
-                <details class="details-panel"><summary>{{ $profession }} · {{ count(array_unique($names)) }} known recipes</summary>
-                    <ul class="recipe-list">@foreach(array_unique($names) as $recipe)<li>@include('wow.recipe-trigger', ['recipeName' => $recipe, 'recipeProfession' => $profession, 'recipeSpell' => null])</li>@endforeach</ul>
-                </details>
-            @empty
-                <p class="muted">Battle.net supplied no learned recipe names.</p>
-            @endforelse
         </section>
     @endif
     @include('wow.lookup')
