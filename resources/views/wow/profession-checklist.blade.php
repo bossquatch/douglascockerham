@@ -55,7 +55,7 @@
                 <span class="recipe-disclosure-count"><strong>{{ $knownCount }}</strong> of {{ count($recipes) }} recipes known</span>
             </summary>
             @if($unmatched->isNotEmpty())
-                <p class="muted">Known recipes without a matched catalog entry: {{ $unmatched->implode(', ') }}</p>
+                <p class="muted">Known recipes without a matched catalog entry: @foreach($unmatched as $name)@include('wow.recipe-trigger', ['recipeName' => $name, 'recipeProfession' => $profession, 'recipeSpell' => null])@unless($loop->last), @endunless @endforeach</p>
             @endif
             @foreach($recipesByType as $type => $typeRecipes)
                 <details class="details-panel" data-recipe-group>
@@ -88,7 +88,7 @@
                                     @endphp
                                     <tr data-recipe-status="{{ $status }}">
                                         <th scope="row">
-                                            <a href="{{ $spellUrl }}">{{ $recipe['name'] }}</a>
+                                            @include('wow.recipe-trigger', ['recipeName' => $recipe['name'], 'recipeProfession' => $profession, 'recipeSpell' => $recipe['id']])
                                             @if($recipe['category'])<small>{{ $recipe['category'] }}</small>@endif
                                             @if($recipe['partial'])<small>Partial client data</small>@endif
                                             @foreach($recipe['outputs'] as $item)

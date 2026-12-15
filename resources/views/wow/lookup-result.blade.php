@@ -6,6 +6,9 @@
     <title>Character lookup · Auction Ledger</title>
     <link rel="stylesheet" href="{{ asset('auction-ledger-assets/ledger.css') }}?v={{ filemtime(public_path('auction-ledger-assets/ledger.css')) }}">
     <script src="{{ asset('auction-ledger-assets/ledger.js') }}?v={{ filemtime(public_path('auction-ledger-assets/ledger.js')) }}" defer></script>
+    <link rel="stylesheet" href="{{ asset('auction-ledger-assets/recipe-popover.css') }}?v={{ filemtime(public_path('auction-ledger-assets/recipe-popover.css')) }}">
+    <script src="{{ asset('auction-ledger-assets/recipe-popover.js') }}?v={{ filemtime(public_path('auction-ledger-assets/recipe-popover.js')) }}" defer></script>
+    @livewireStyles
 </head>
 <body>
 <main>
@@ -20,7 +23,7 @@
             @endif
             @forelse($recipes as $profession => $names)
                 <details class="details-panel"><summary>{{ $profession }} · {{ count(array_unique($names)) }} known recipes</summary>
-                    <ul class="recipe-list">@foreach(array_unique($names) as $recipe)<li>{{ $recipe }}</li>@endforeach</ul>
+                    <ul class="recipe-list">@foreach(array_unique($names) as $recipe)<li>@include('wow.recipe-trigger', ['recipeName' => $recipe, 'recipeProfession' => $profession, 'recipeSpell' => null])</li>@endforeach</ul>
                 </details>
             @empty
                 <p class="muted">Battle.net supplied no learned recipe names.</p>
@@ -29,5 +32,7 @@
     @endif
     @include('wow.lookup')
 </main>
+    <livewire:wow.recipe-popover />
+    @livewireScripts
 </body>
 </html>

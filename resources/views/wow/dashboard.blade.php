@@ -27,6 +27,9 @@
     <title>WoW Forever · Auction Ledger</title>
     <link rel="stylesheet" href="{{ asset('auction-ledger-assets/ledger.css') }}?v={{ filemtime(public_path('auction-ledger-assets/ledger.css')) }}">
     <script src="{{ asset('auction-ledger-assets/ledger.js') }}?v={{ filemtime(public_path('auction-ledger-assets/ledger.js')) }}" defer></script>
+    <link rel="stylesheet" href="{{ asset('auction-ledger-assets/recipe-popover.css') }}?v={{ filemtime(public_path('auction-ledger-assets/recipe-popover.css')) }}">
+    <script src="{{ asset('auction-ledger-assets/recipe-popover.js') }}?v={{ filemtime(public_path('auction-ledger-assets/recipe-popover.js')) }}" defer></script>
+    @livewireStyles
 </head>
 <body>
 <main>
@@ -78,13 +81,13 @@
         <a href="#lookup">@include('wow.icon', ['icon' => 'search']) Character lookup</a>
     </nav>
     <div class="cards">
-        <div class="card"><span class="muted">@include('wow.icon', ['icon' => 'craft']) Best modeled craft</span><strong class="gain">{{ $best['name'] ?? 'No positive margin' }}</strong>
+        <div class="card"><span class="muted">@include('wow.icon', ['icon' => 'craft']) Best modeled craft</span><strong class="gain">@if(isset($best['name']))@include('wow.recipe-trigger', ['recipeName' => $best['name'], 'recipeProfession' => 'Leatherworking', 'recipeSpell' => null])@else No positive margin @endif</strong>
             @if($best){{ $money(max($best['vendor_profit'] ?? 0, $best['auction_profit'] ?? 0)) }} per craft · {{ ($best['auction_profit'] ?? 0) > ($best['vendor_profit'] ?? 0) ? 'auction house' : 'vendor' }}@endif
         </div>
-        <div class="card"><span class="muted">@include('wow.icon', ['icon' => 'auction']) Best vendor sale</span><strong>{{ $vendorBest['name'] ?? 'No positive margin' }}</strong>
+        <div class="card"><span class="muted">@include('wow.icon', ['icon' => 'auction']) Best vendor sale</span><strong>@if(isset($vendorBest['name']))@include('wow.recipe-trigger', ['recipeName' => $vendorBest['name'], 'recipeProfession' => 'Leatherworking', 'recipeSpell' => null])@else No positive margin @endif</strong>
             @if($vendorBest){{ $money($vendorBest['vendor_profit']) }} per craft @endif
         </div>
-        <div class="card"><span class="muted">@include('wow.icon', ['icon' => 'auction']) Best Auction House craft</span><strong>{{ $bestAuctionCraft['name'] ?? 'No positive margin' }}</strong>
+        <div class="card"><span class="muted">@include('wow.icon', ['icon' => 'auction']) Best Auction House craft</span><strong>@if(isset($bestAuctionCraft['name']))@include('wow.recipe-trigger', ['recipeName' => $bestAuctionCraft['name'], 'recipeProfession' => 'Leatherworking', 'recipeSpell' => null])@else No positive margin @endif</strong>
             @if($bestAuctionCraft)<span class="gain">{{ $money($bestAuctionCraft['auction_profit']) }} profit per craft</span>@endif
         </div>
         <div class="card"><span class="muted">@include('wow.icon', ['icon' => 'history']) Market snapshot</span><strong>{{ number_format($snapshot->item_count ?? 0) }} items</strong>
@@ -103,7 +106,7 @@
                 @if($bars->isNotEmpty())
                     <ul class="chart profit-chart">
                         @foreach($bars as $bar)
-                            <li><span class="chart-label rarity-{{ $bar['quality'] ?? 'unknown' }}">@include('wow.icon', ['icon' => $heading === 'Resale estimates' ? 'auction' : 'craft']) {{ $bar['name'] }}</span>
+                            <li><span class="chart-label rarity-{{ $bar['quality'] ?? 'unknown' }}">@include('wow.icon', ['icon' => $heading === 'Resale estimates' ? 'auction' : 'craft']) @if($heading === 'Resale estimates'){{ $bar['name'] }}@else@include('wow.recipe-trigger', ['recipeName' => $bar['name'], 'recipeProfession' => 'Leatherworking', 'recipeSpell' => null])@endif</span>
                                 <progress class="{{ $heading === 'Resale estimates' ? 'resale' : '' }}" aria-label="{{ $bar['name'] }}: {{ $money($bar['value'], true) }}" value="{{ $bar['value'] }}" max="{{ $bars->max('value') }}"></progress>
                                 <strong class="gain chart-value">{{ $money($bar['value']) }}</strong>
                             </li>
@@ -130,7 +133,7 @@
             <tbody>
             @forelse($ranked as $row)
                 <tr data-entry data-profitable="{{ max($row['vendor_profit'] ?? 0, $row['auction_profit'] ?? 0) > 0 ? 'true' : 'false' }}">
-                    <td><span class="icon-label">@include('wow.icon', ['icon' => 'craft']) <strong>{{ $row['name'] }}</strong></span><details><summary>Materials</summary>
+                    <td><span class="icon-label">@include('wow.icon', ['icon' => 'craft']) @include('wow.recipe-trigger', ['recipeName' => $row['name'], 'recipeProfession' => 'Leatherworking', 'recipeSpell' => null])</span><details><summary>Materials</summary>
                         @foreach($row['inputs'] as $input)
                             <div>{{ $input['quantity'] }} × {{ $input['name'] }} · @if($input['price']){{ $input['price']['method'] }} at {{ $money($input['price']['cost']) }} each @else price unavailable @endif</div>
                         @endforeach
@@ -211,7 +214,7 @@
                 <p><strong>{{ $name }}</strong></p>
                 <ul class="material-caps">
                     @foreach($uses as $use)
-                        <li>{{ $use['recipe'] }} · {{ $use['quantity'] }} needed · max {{ $money($use['cap']) }} each</li>
+                        <li>@include('wow.recipe-trigger', ['recipeName' => $use['recipe'], 'recipeProfession' => 'Leatherworking', 'recipeSpell' => null]) · {{ $use['quantity'] }} needed · max {{ $money($use['cap']) }} each</li>
                     @endforeach
                 </ul>
             @empty
@@ -256,5 +259,7 @@
         </section>
     @endif
 </main>
+    <livewire:wow.recipe-popover />
+    @livewireScripts
 </body>
 </html>
