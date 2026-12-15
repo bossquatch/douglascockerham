@@ -15,7 +15,7 @@
                         @else
                             @include('wow.icon', ['icon' => 'craft'])
                         @endif
-                        {{ $name }}
+                        @include('wow.recipe-trigger', ['recipeName' => $name, 'recipeProfession' => 'Leatherworking', 'recipeSpell' => null])
                     </h3>
                     @if($recipe)
                         <ul class="recipe-labels">
