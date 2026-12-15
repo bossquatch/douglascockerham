@@ -168,3 +168,27 @@ document.querySelectorAll('[data-profession-tabs]').forEach((group) => {
         });
     });
 });
+
+document.querySelectorAll('[data-recipe-browser]').forEach((browser) => {
+    const controls = browser.querySelector('[data-recipe-browser-controls]');
+    if (!controls) return;
+
+    const search = controls.querySelector('input');
+    const status = controls.querySelector('select');
+    const count = controls.querySelector('[role="status"]');
+    const rows = [...browser.querySelectorAll('[data-browser-status]')];
+    function filter() {
+        const query = search.value.trim().toLocaleLowerCase();
+        let visible = 0;
+        rows.forEach((row) => {
+            row.hidden = !row.dataset.browserSearch.toLocaleLowerCase().includes(query)
+                || Boolean(status.value && row.dataset.browserStatus !== status.value);
+            if (!row.hidden) visible++;
+        });
+        count.textContent = visible ? visible + ' of ' + rows.length + ' recipes' : 'No matching recipes';
+    }
+    search.addEventListener('input', filter);
+    status.addEventListener('change', filter);
+    controls.hidden = false;
+    filter();
+});
