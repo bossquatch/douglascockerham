@@ -267,3 +267,10 @@ button.profession-tab:focus-visible { outline: 2px solid var(--gold); outline-of
 .profession-tab-panel { margin-top: 12px; padding: 14px; border: 1px solid var(--line); border-radius: 9px; background: #141924; }
 .profession-tab-panel .recipe-list { columns: 15rem; column-gap: 1.75rem; margin-bottom: 0; }
 .profession-tab-panel .recipe-list li { break-inside: avoid; }
+
+.profession-recipes { margin-top: 10px; }
+.profession-recipes th:nth-child(2), .profession-recipes td:nth-child(2),
+.profession-recipes th:last-child, .profession-recipes td:last-child { width: 1%; white-space: nowrap; }
+.profession-recipes td:first-child small { display: block; }
+.profession-recipes tr[hidden] { display: none; }
+.recipe-learned { color: var(--green); font-weight: 600; }
