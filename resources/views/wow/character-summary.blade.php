@@ -126,32 +126,7 @@
         @endforelse
     </details>
 @endisset
-@if(!empty($profileStats['professions']))
-    <details class="details-panel" open><summary>Profession ranks</summary>
-        <div class="progress-list">
-            @foreach($profileStats['professions'] as $profession => $rank)
-                @php
-                    $hasProgress = is_string($rank) && preg_match('/^([0-9]+) \/ ([1-9][0-9]*)$/', $rank, $parts)
-                        && (int) $parts[1] <= (int) $parts[2];
-                @endphp
-                <div class="profession"><h3>@include('wow.icon', ['icon' => match (strtolower($profession)) {
-                    'leatherworking' => 'craft', 'skinning' => 'materials', 'cooking' => 'cooking',
-                    'fishing' => 'fishing', 'first aid' => 'first-aid', 'herbalism' => 'herbalism',
-                    'alchemy' => 'alchemy', default => 'craft',
-                }]) {{ $profession }}</h3><p class="muted profession-rank">
-                    <span>{{ $rank }}</span>
-                    @if($hasProgress)
-                        <strong>{{ rtrim(rtrim(number_format($parts[1] / $parts[2] * 100, 1), '0'), '.') }}%</strong>
-                    @endif
-                </p>
-                    @if($hasProgress)
-                        <progress aria-label="{{ $profession }} rank" value="{{ $parts[1] }}" max="{{ $parts[2] }}"></progress>
-                    @endif
-                </div>
-            @endforeach
-        </div>
-    </details>
-@endif
+@include('wow.profession-tabs', ['professionRanks' => $profileStats['professions'] ?? [], 'professionRecipes' => $professionRecipes ?? []])
 @if(!empty($profileStats['equipment']))
     <details class="details-panel"><summary>Equipped items</summary>
         @isset($craftOffers)

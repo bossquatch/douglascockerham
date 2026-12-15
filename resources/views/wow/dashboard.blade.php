@@ -235,11 +235,7 @@
             @endif
             <button type="submit">@include('wow.icon', ['icon' => 'character']) Refresh Darvor</button>
         </form>
-        @include('wow.character-summary', ['profileStats' => $stats, 'canRefreshAttributes' => true, 'profileName' => $character ? $character->character.' '.$character->realm : 'My character'])
-        <p class="muted">{{ $learned->count() }} learned Leatherworking recipes · {{ $ranked->count() }} with verified craft inputs</p>
-        @if($learned->isNotEmpty())
-            @include('wow.learned-recipes')
-        @endif
+        @include('wow.character-summary', ['profileStats' => $stats, 'professionRecipes' => $knownRecipes, 'canRefreshAttributes' => true, 'profileName' => $character ? $character->character.' '.$character->realm : 'My character'])
     </section>
     @include('wow.profession-checklist')
     @include('wow.roster')
