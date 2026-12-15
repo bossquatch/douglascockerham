@@ -16,6 +16,12 @@ class RecipePopover extends Component
 
         $path = resource_path('data/wow-profession-catalog.json');
         $catalog = is_file($path) ? json_decode(file_get_contents($path), true, flags: JSON_THROW_ON_ERROR) : [];
+        $supplementPath = resource_path('data/wow-recipe-supplement.json.gz');
+        if (is_file($supplementPath)) {
+            $supplement = json_decode(gzdecode(file_get_contents($supplementPath)), true, flags: JSON_THROW_ON_ERROR);
+            $catalog['professions'] = ($catalog['professions'] ?? []) + $supplement['professions'];
+        }
+
         $normalize = fn (string $value) => mb_strtolower(trim(str_replace('’', "'", $value)));
         $profession = collect(array_keys($catalog['professions'] ?? []))
             ->first(fn ($key) => $normalize($key) === $normalize($profession), $profession);

@@ -2,6 +2,7 @@
 
 Run from the repository root:
 python3 scripts/import-wow-recipes.py SNAPSHOT_JSON DIRECTORY_WITH_PROFESSION_HTML
+Pass --supplement to build the popup catalog for additional professions.
 Download the JSON snapshot from https://forevertome.com/professions.
 Save pages from https://timesaver.gg/tools/wow-forever/professions/
 as leatherworking.html, cooking.html and first-aid.html.
@@ -9,6 +10,7 @@ Optionally add legacy-leatherworking.html, legacy-cooking.html and legacy-first-
 from https://legacyofwarcraft.com/db/forever/professions/index.html
 to fill in acquisition categories missing from Timesaver.
 """
+import gzip
 import html
 import json
 import re
@@ -18,7 +20,7 @@ from pathlib import Path
 PROFESSIONS = {"Leatherworking": "leatherworking", "Cooking": "cooking", "First Aid": "first-aid"}
 
 
-def sources(path):
+def sources(path, *, required=True):
     rows = {}
     for row in re.findall(r"<li>(.*?)</li>", path.read_text(), re.DOTALL):
         match = re.search(
@@ -34,7 +36,7 @@ def sources(path):
         source = re.sub(r'<span aria-hidden="true".*?(?=<span class="sr-only">)', '', source)
         source = html.unescape(re.sub(r"<[^>]+>", "", source))
         rows[int(spell)] = (int(skill), colors, " ".join(source.split()))
-    if not rows:
+    if required and not rows:
         raise ValueError(f"No recipe source rows found in {path}")
     return rows
 
@@ -97,9 +99,32 @@ def build_recipe(recipe, items, acquisition, fallback):
     }
 
 
+def write_supplement(snapshot, source_directory):
+    """Fill popup lookups for professions outside the curated checklist."""
+    items = {item["id"]: item for item in snapshot["items"]}
+    catalog = {}
+    for profession in snapshot["professions"]:
+        name = profession["name"]
+        if name in PROFESSIONS:
+            continue
+        slug = name.lower().replace(" ", "-")
+        source_page = source_directory / f"{slug}.html"
+        acquisition = sources(source_page, required=False) if source_page.is_file() else {}
+        catalog[name] = [
+            build_recipe(recipe, items, acquisition, {})
+            for recipe in snapshot["recipes"] if profession["id"] in recipe["professionIds"]
+        ]
+    payload = json.dumps({"build": snapshot["build"], "professions": catalog},
+                         ensure_ascii=False, separators=(",", ":")).encode()
+    Path("resources/data/wow-recipe-supplement.json.gz").write_bytes(gzip.compress(payload, mtime=0))
+
+
 def main():
-    snapshot_path, source_directory = map(Path, sys.argv[1:])
+    snapshot_path, source_directory = map(Path, sys.argv[1:3])
     snapshot = json.loads(snapshot_path.read_text())
+    if sys.argv[3:] == ["--supplement"]:
+        write_supplement(snapshot, source_directory)
+        return
     items = {item["id"]: item for item in snapshot["items"]}
     catalog = {}
     for profession in snapshot["professions"]:
